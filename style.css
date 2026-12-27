@@ -489,28 +489,22 @@ body.is-flat .backdrop {
   outline-offset: 4px;
 }
 
-.lineup {
-  margin: 0;
-  padding: 0;
-  list-style: none;
+/* The volunteers, under the poster and as wide as it. */
+.helpers {
+  width: min(39vw, 100%);
+  margin: 0 auto;
   text-wrap: balance;
   font-size: clamp(0.8rem, 1.2vw, 1.1rem);
   line-height: 1.45;
 }
 
-.lineup li {
-  display: inline;
+.helpers p {
+  margin: 0;
 }
 
-/* Dots between names, and a line break wherever the T-shirt starts a new line. */
-.lineup li + li::before {
-  content: " • ";
+.helpers p:first-child {
+  margin-bottom: 0.6em;
   color: var(--moon);
-}
-
-.lineup li.new-line::before {
-  content: "\A";
-  white-space: pre;
 }
 
 /* On narrow screens there is no room beside the year links, so they move up
@@ -533,15 +527,10 @@ body.is-flat .backdrop {
     padding-top: 74px;
   }
 
-  /* Each T-shirt line is split in two here, so the text can be bigger. */
-  .lineup {
+  .helpers {
+    width: 100%;
     font-size: min(1.05rem, 4.1vw);
     line-height: 1.55;
-  }
-
-  .lineup li.phone-break::before {
-    content: "\A";
-    white-space: pre;
   }
 
   /* Phones: the Figma pictures one above the other, in their order there. */
