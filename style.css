@@ -489,9 +489,9 @@ body.is-flat .backdrop {
   outline-offset: 4px;
 }
 
-/* The volunteers, under the poster and as wide as it. */
+/* The volunteers, under the poster, in a narrower column than it. */
 .helpers {
-  width: min(39vw, 100%);
+  width: min(30vw, 100%);
   margin: 0 auto;
   text-wrap: balance;
   font-size: clamp(0.8rem, 1.2vw, 1.1rem);
@@ -505,6 +505,10 @@ body.is-flat .backdrop {
 .helpers p:first-child {
   margin-bottom: 0.6em;
   color: var(--moon);
+}
+
+.helpers p + p {
+  font-size: clamp(0.9rem, 1.4vw, 1.3rem);
 }
 
 /* On narrow screens there is no room beside the year links, so they move up
@@ -528,9 +532,13 @@ body.is-flat .backdrop {
   }
 
   .helpers {
-    width: 100%;
+    width: 86%;
     font-size: min(1.05rem, 4.1vw);
     line-height: 1.55;
+  }
+
+  .helpers p + p {
+    font-size: min(1.15rem, 4.5vw);
   }
 
   /* Phones: the Figma pictures one above the other, in their order there. */
