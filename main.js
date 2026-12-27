@@ -112,12 +112,6 @@ frontRenderer.shadowMap.enabled = true;
 frontRenderer.shadowMap.type = renderer.shadowMap.type;
 let toadInFront = false;
 
-// Where the plane meets the ground on screen: the bottom of the pictures'
-// window (style.css, --plane-line). The camera never moves, so once is enough.
-camera.updateMatrixWorld();
-const planeFoot = new THREE.Vector3(0, 0, -PLANE_DEPTH).project(camera);
-document.documentElement.style.setProperty('--plane-line', `${((1 - planeFoot.y) / 2) * 100}%`);
-
 // ---------- Sizing ----------
 function resize() {
   const w = window.innerWidth;
@@ -316,10 +310,14 @@ function hitsToad(event) {
   return raycaster.intersectObjects(toadMeshes, false).length > 0;
 }
 
-// The toad can be tapped on the scene, and also through the pictures and
-// names while it stands in front of them, but not through a link or button.
+// The toad can be tapped on the scene, through the pictures and names while
+// it stands in front of them, and through the gaps between them while it is
+// behind; never through a link or button.
 function canTapToad(event) {
-  return event.target === canvas || (toadInFront && !event.target.closest('a, button'));
+  const target = event.target;
+  if (target === canvas) return true;
+  if (target.closest('a, button')) return false;
+  return toadInFront || !target.closest('img, p');
 }
 
 document.addEventListener('pointerdown', event => {

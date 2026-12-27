@@ -14,8 +14,8 @@ The site is one page with several views, chosen by the address:
   narrow for a side, so it lands in the middle.
 - `#2025` and `#2026` also have that year's poster (with the line-up), the
   volunteers who helped, and pictures.
-  They scroll in a window between the year heading and the line where the
-  plane below meets the ground: they rise from the ground and fade out at the top, while the heading, the dates and the play
+  They scroll in a window between the year heading and the horizon: they
+  rise from behind the horizon and fade out at the top, while the heading, the dates and the play
   button scroll up and fade away. On phones the pictures come one after another. The pictures are placed as
   arranged in the Figma frames "2025 — photos (desktop 1440)" and "2026 —
   photos (desktop 1440)" (each picture's place is set on it in `index.html`).
