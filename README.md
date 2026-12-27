@@ -7,24 +7,32 @@ hops to another spot on the ground.
 The site is one page with several views, chosen by the address:
 
 - home (no `#`): the title, the menu and the year links.
-- `#2027` ("Next Year") and `#2026` ("Last Year") share the 3D scene with
-  home. Changing between them slides the ground sideways and leaves the toad
+- `#2027` ("Next Edition"), `#2026` ("Last Year") and `#2025` (the first
+  year, "Previous Edition" on the 2026 page) share the 3D scene with home. Changing between them slides the ground sideways and leaves the toad
   behind, then the toad hops in after you: from the left when you go forward
   in time, from the right when you go back. On a phone the screen is too
   narrow for a side, so it lands in the middle.
-- `#2026` also has the 2026 line-up and pictures. They scroll in a window
-  between the "2026" heading and the horizon: they rise from behind the
+- `#2025` and `#2026` also have that year's poster, line-up and pictures.
+  They scroll in a window between the year heading and the horizon: they rise from behind the
   horizon and fade out at the top, while the heading, the dates and the play
   button scroll up and fade away. On phones the line-up lines are split in
-  two and the pictures come one after another.
+  two and the pictures come one after another. The pictures are placed as
+  arranged in the Figma frames "2025 — photos (desktop 1440)" and "2026 —
+  photos (desktop 1440)" (each picture's place is set on it in `index.html`).
+- "Absalons Have" is the big title on home and a small link back home in
+  the top left corner of every other page. Changing page makes it fly
+  between the two, so you can see where it went.
 - `#info` and `#krolle-bolle` are plain dark: the night scene fades out
-  behind them. Info has the About text, a search field and the frequently
-  asked questions. Each answer goes in its `<div class="info-body">` in
-  `index.html`; the search looks through the titles and that text.
+  behind them. Info has the About text and the frequently asked
+  questions. Each answer goes in its `<div class="info-body">` in
+  `index.html`.
 
-The play buttons (2026, 2027, Info) turn into the spinning logo when clicked
-and back again. They do not play a track yet; it is to be started and
-stopped in `main.js` under "Play button".
+The play button, in the top right corner of every page, turns into the
+spinning logo when clicked and back again. It plays the festival track,
+`assets/absalons-have.mp3`, over and over until it is pressed again, also
+while you move between pages. The track is only downloaded on the first
+press. (It is the 320 kbps file from `material/` re-encoded at 160 kbps,
+10.6 MB, to save bandwidth.)
 
 ## Run it
 
@@ -47,7 +55,7 @@ Wi-Fi, run `python3 serve.py 8000 0.0.0.0` and open
 - `assets/toad.glb`: the Fowler's toad scan, reduced from 1.4 million to
   about 30,000 faces with a 2048 px texture (2.8 MB). The scanning plate
   under the toad was removed and the toad faces +Z.
-- `assets/2026/`: the pictures on the 2026 page.
+- `assets/2025/`, `assets/2026/`: the poster and pictures for each year page.
 - `assets/logo-toad.png`: the logo, for the Info page and the play buttons.
 - `assets/ground-strip.png`: the speckled ground at the bottom of the Info page.
 - `fonts/BoecklinsUniverse.woff2`: Boecklins Universe by Peter Wiegel,
@@ -58,6 +66,5 @@ Wi-Fi, run `python3 serve.py 8000 0.0.0.0` and open
 
 ## Still to do
 
-- The play buttons need the track.
 - The hop is a placeholder made in code: the whole toad moves in an arc
   without moving its legs. It is to be replaced by a hop animated in Blender.

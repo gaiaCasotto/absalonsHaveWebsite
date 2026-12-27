@@ -296,13 +296,13 @@ canvas.addEventListener('pointerdown', event => {
 });
 
 // ---------- Pages ----------
-// The pages sit side by side in time: 2026, home, 2027. Going forward the
+// The pages sit side by side in time: 2025, 2026, home, 2027. Going forward the
 // view pans right, the toad is left behind and hops in after you from the
 // left; going back it follows from the right. Info and Krølle-Bølle sit
 // outside that row: they are plain dark, so the night scene fades out behind them.
-const ORDER = { 2026: 0, home: 1, 2027: 2 };
-const LANDING_SIDE = { 2026: 1, 2027: -1 };   // where the toad sits when a year page is opened directly
-const TITLES = { home: 'Absalons Have', info: 'Info · Absalons Have', 'krolle-bolle': 'Krølle-Bølle · Absalons Have', 2026: 'Absalons Have 2026', 2027: 'Absalons Have 2027' };
+const ORDER = { 2025: 0, 2026: 1, home: 2, 2027: 3 };
+const LANDING_SIDE = { 2025: 1, 2026: 1, 2027: -1 };   // where the toad sits when a year page is opened directly
+const TITLES = { home: 'Absalons Have', info: 'Info · Absalons Have', 'krolle-bolle': 'Krølle-Bølle · Absalons Have', 2025: 'Absalons Have 2025', 2026: 'Absalons Have 2026', 2027: 'Absalons Have 2027' };
 // Pages with a plain dark background instead of the night scene.
 const FLAT = new Set(['info', 'krolle-bolle']);
 const pageEls = Object.fromEntries([...document.querySelectorAll('.page')].map(el => [el.dataset.page, el]));
@@ -357,9 +357,62 @@ function swapText(oldEl, newEl, dir) {
     .finished.then(() => {
       oldEl.getAnimations().forEach(a => a.cancel());
       if (oldEl !== pageEls[page]) oldEl.hidden = true;   // unless we have already come back to it
-    });
+    }, () => {});   // cancelled by a quicker page change: nothing to tidy
   newEl.animate([{ opacity: 0, transform: `translateX(${shift}vw)` }, { opacity: 1, transform: 'none' }],
     { duration: 500, delay: 350, easing: 'ease-out', fill: 'backwards' });
+}
+
+// "Absalons Have" travels between its places: the big title in the middle of
+// home and the small one in the top left corner of every other page, which
+// leads back home. A copy flies from the old place to the new one, growing or
+// shrinking on the way, while the pages swap underneath; between two pages
+// with the corner title it simply stays put.
+function titleOf(pageEl) {
+  return pageEl.querySelector('.title h1, .year-bar-logo');
+}
+
+function centreOf(el) {
+  const range = document.createRange();
+  range.selectNodeContents(el);
+  const r = range.getBoundingClientRect();   // the text itself, not the whole heading box
+  return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+}
+
+function flyTitle(oldEl, newEl) {
+  const from = titleOf(oldEl);
+  const to = titleOf(newEl);
+  // A flight still under way lands at once, putting its titles back.
+  document.querySelector('.title-flight')?.getAnimations().forEach(a => a.finish());
+  if (reducedMotion.matches || !from || !to) return;
+
+  const start = centreOf(from);
+  const end = centreOf(to);
+  const fromSize = parseFloat(getComputedStyle(from).fontSize);
+  const toStyle = getComputedStyle(to);
+  const ghost = document.createElement('span');
+  ghost.className = 'title-flight';
+  ghost.setAttribute('aria-hidden', 'true');
+  ghost.textContent = to.textContent;
+  ghost.style.fontSize = toStyle.fontSize;
+  document.body.append(ghost);
+  ghost.style.left = `${end.x - ghost.offsetWidth / 2}px`;
+  ghost.style.top = `${end.y - ghost.offsetHeight / 2}px`;
+
+  from.style.visibility = 'hidden';
+  to.style.visibility = 'hidden';
+  const scale = fromSize / parseFloat(toStyle.fontSize);
+  const flight = ghost.animate([
+    { transform: `translate(${start.x - end.x}px, ${start.y - end.y}px) scale(${scale})` },
+    { transform: 'none' },
+  ], { duration: 850, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' });
+  flight.finished.then(() => {
+    to.style.visibility = '';
+    from.style.visibility = '';
+    ghost.remove();
+  }, () => {
+    to.style.visibility = '';
+    from.style.visibility = '';
+  });
 }
 
 // The view moves sideways: the ground (and the toad sitting on it) slides the
@@ -403,6 +456,8 @@ async function changePage(from, to) {
   const column = pageEls[to].querySelector('.info-scroll, .story-scroll, .programme');
   if (column) column.scrollTop = 0;
   document.body.classList.toggle('is-flat', FLAT.has(to));
+  pageEls[to].hidden = false;   // to measure where the title lands
+  flyTitle(pageEls[from], pageEls[to]);
   swapText(pageEls[from], pageEls[to], dir);
   pageEls[to].querySelector('h1').focus({ preventScroll: true });
 
@@ -413,7 +468,7 @@ async function changePage(from, to) {
   await hopIn(-dir);
 }
 
-// On 2026 the year, the dates and the play button scroll up together with
+// On 2025 and 2026 the year and the dates scroll up together with
 // the line-up window.
 for (const el of document.querySelectorAll('.page-lift')) {
   const column = el.querySelector('.programme');
@@ -429,32 +484,35 @@ window.addEventListener('wheel', event => {
 }, { passive: true });
 
 // ---------- Play button ----------
-// Toggles between the play triangle and the spinning logo. The track will be
-// started and stopped here once it exists.
-for (const button of document.querySelectorAll('.play')) {
-  button.addEventListener('click', () => {
-    const playing = button.classList.toggle('is-playing');
-    button.setAttribute('aria-pressed', String(playing));
-    button.setAttribute('aria-label', playing ? 'Pause track' : 'Play track');
-  });
+// The festival track plays only after the play button is pressed and stops
+// only when it is pressed again. Changing page only changes the address after
+// the #, so the page never reloads and the track keeps playing. It loops, and
+// it is not downloaded until the first press.
+const playButton = document.querySelector('.play');
+const track = new Audio();
+track.preload = 'none';
+track.loop = true;
+
+function showPlaying(playing) {
+  playButton.classList.toggle('is-playing', playing);
+  playButton.setAttribute('aria-pressed', String(playing));
+  playButton.setAttribute('aria-label', playing ? 'Pause track' : 'Play track');
 }
 
-// ---------- Info search ----------
-// Shows only the sections whose title or text contains every word typed.
-const infoSearch = document.getElementById('info-search');
-const infoSections = [...pageEls.info.querySelectorAll('.info-list details')];
-const infoEmpty = pageEls.info.querySelector('.info-empty');
-infoSearch.addEventListener('input', () => {
-  const words = infoSearch.value.toLocaleLowerCase('da').split(/\s+/).filter(Boolean);
-  let shown = 0;
-  for (const section of infoSections) {
-    const text = section.textContent.toLocaleLowerCase('da');
-    const match = words.every(w => text.includes(w));
-    section.hidden = !match;
-    if (match) shown++;
-  }
-  infoEmpty.hidden = shown > 0;
+playButton.addEventListener('click', () => {
+  if (!track.paused) return track.pause();
+  if (!track.src) track.src = 'assets/absalons-have.mp3';
+  showPlaying(true);
+  track.play().catch(() => showPlaying(false));   // e.g. no connection
 });
+
+// Keep the button right when the track is paused or played from outside the
+// page too, such as the phone's lock screen or the keyboard's media keys.
+track.addEventListener('play', () => showPlaying(true));
+track.addEventListener('pause', () => showPlaying(false));
+if ('mediaSession' in navigator) {
+  navigator.mediaSession.metadata = new MediaMetadata({ title: 'Absalons Have', artist: 'Absalons Have' });
+}
 
 window.addEventListener('hashchange', () => {
   const to = pageFromHash();

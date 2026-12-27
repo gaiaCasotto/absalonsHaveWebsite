@@ -29,6 +29,18 @@
   --read-font: "Inter", system-ui, sans-serif;
   --read-text: var(--moon);
 
+  /* The top line every page shares: the home title, the corner title and
+     the play button are all centred on --head-y, the middle of the home
+     title's (first) line. */
+  --title-size: clamp(2.6rem, 9vw, 6.5rem);
+  --bar-size: clamp(1.6rem, 3.3vw, 3rem);
+  --head-top: max(6vh, env(safe-area-inset-top));
+  --head-y: calc(var(--head-top) + var(--title-size) / 2);
+  /* How far that moved the corner title down from where it used to sit
+     (5vh from the top); the content under it moves down as much, keeping
+     the gaps it had. */
+  --head-shift: calc(var(--head-y) - max(5vh, env(safe-area-inset-top)) - var(--bar-size) / 2);
+
   /* Must match the soil colour of the 3D ground in main.js. */
   --ground: #3a2e22;
 
@@ -109,11 +121,11 @@ body.is-flat .backdrop {
 
 /* ---------- Info page ----------
    Placed as in the Figma frame "Website: info (desktop 1440)": the About text
-   under the top bar, the search field, the questions that open, the Telegram
+   under the top bar, the questions that open, the Telegram
    line, and the logo standing on the ground at the very bottom. */
 .info-scroll {
   position: fixed;
-  top: 16vh;
+  top: calc(16vh + var(--head-shift));
   bottom: 0;
   left: 0;
   right: 0;
@@ -134,36 +146,6 @@ body.is-flat .backdrop {
 
 .info-about p {
   margin: 0 0 0.6em;
-}
-
-.info-search {
-  width: min(520px, 100%);
-  margin: 0 auto 10vh;
-}
-
-.info-search input {
-  width: 100%;
-  padding: 0 0 2px;
-  border: 0;
-  border-bottom: 1px solid var(--frog-green);
-  border-radius: 0;
-  background: transparent;
-  font: inherit;
-  font-size: clamp(1.4rem, 2.2vw, 2rem);
-  line-height: 1.4;
-  color: var(--chalk);
-  -webkit-appearance: none;
-  appearance: none;
-}
-
-.info-search input::placeholder {
-  color: var(--moon);
-  opacity: 1;
-}
-
-.info-search input:focus {
-  outline: none;
-  border-bottom-color: var(--chalk);
 }
 
 .info-list details {
@@ -222,13 +204,6 @@ body.is-flat .backdrop {
   margin: 0 0 0.8em;
 }
 
-.info-empty {
-  margin: 24px 0 0;
-  font-family: var(--read-font);
-  font-size: clamp(1rem, 1.2vw, 1.125rem);
-  color: var(--moon);
-}
-
 .info-contact {
   position: relative;
   z-index: 1;   /* in front of the horizon glow that rises from the footer */
@@ -239,11 +214,14 @@ body.is-flat .backdrop {
   color: var(--read-text);
 }
 
+.info-about a,
 .info-contact a {
   color: var(--frog-green);
   text-decoration: none;
 }
 
+.info-about a:hover,
+.info-about a:focus-visible,
 .info-contact a:hover,
 .info-contact a:focus-visible {
   color: var(--chalk);
@@ -288,7 +266,7 @@ body.is-flat .backdrop {
    Plain dark like Info: the story in one centred column that scrolls. */
 .story-scroll {
   position: fixed;
-  top: 16vh;
+  top: calc(16vh + var(--head-shift));
   bottom: 0;
   left: 0;
   right: 0;
@@ -333,7 +311,7 @@ body.is-flat .backdrop {
 
 .title {
   position: fixed;
-  top: max(6vh, env(safe-area-inset-top));
+  top: var(--head-top);
   left: 0;
   right: 0;
   padding-left: max(16px, env(safe-area-inset-left));
@@ -346,7 +324,7 @@ body.is-flat .backdrop {
   text-wrap: balance;
   margin: 0;
   font-weight: normal;
-  font-size: clamp(2.6rem, 9vw, 6.5rem);
+  font-size: var(--title-size);
   line-height: 1;
   color: var(--frog-green);
   text-shadow: 0 0 18px rgba(214, 95, 106, 0.35);
@@ -356,12 +334,35 @@ body.is-flat .backdrop {
   outline: none;
 }
 
+/* Phones: keep the title clear of the play button in the corner, on both
+   sides so it stays centred; it breaks onto two lines. */
+@media (max-width: 760px) {
+  .title {
+    padding-left: max(76px, env(safe-area-inset-left));
+    padding-right: max(76px, env(safe-area-inset-right));
+  }
+}
+
+/* The copy of "Absalons Have" that flies between home and the corner
+   (main.js, flyTitle); styled like the title it lands as. */
+.title-flight {
+  position: fixed;
+  z-index: 4;
+  margin: 0;
+  white-space: nowrap;
+  line-height: 1;
+  color: var(--frog-green);
+  text-shadow: 0 0 18px rgba(214, 95, 106, 0.35);
+  pointer-events: none;
+  will-change: transform;
+}
+
 /* ---------- Year pages ----------
    Placed as in the Figma frames (1440 × 900): "Absalons Have" top left and
    "Home" top right, the year in the middle with its dates under it. */
 .year-bar {
   position: fixed;
-  top: max(5vh, env(safe-area-inset-top));
+  top: calc(var(--head-y) - var(--bar-size) / 2);
   left: max(3.3vw, 16px, env(safe-area-inset-left));
   right: max(4vw, 16px, env(safe-area-inset-right));
   display: flex;
@@ -379,7 +380,7 @@ body.is-flat .backdrop {
 }
 
 .year-bar a {
-  font-size: clamp(1.6rem, 3.3vw, 3rem);
+  font-size: var(--bar-size);
   pointer-events: auto;
   transition: color 200ms;
 }
@@ -395,7 +396,7 @@ body.is-flat .backdrop {
 
 .year-title {
   position: fixed;
-  top: 17vh;
+  top: calc(17vh + var(--head-shift));
   left: 0;
   right: 0;
   padding: 0 16px;
@@ -418,22 +419,22 @@ body.is-flat .backdrop {
   color: var(--link);
 }
 
-/* 2026 line-up and pictures: a window between the "2026" heading and the
+/* Year line-up and pictures: a window between the year heading and the
    horizon. They rise from behind the horizon as you scroll and fade out at
    the top; the heading, the dates and the play button scroll up and fade
    away first (see "Lifting the heading" below). */
 .programme {
   position: fixed;
-  top: 17vh;   /* the height of the "2026" heading */
+  top: calc(17vh + var(--head-shift));   /* the height of the year heading */
   /* The horizon, measured like the 3D scene: on phones vh counts the screen
      as if the browser bars were hidden, so it would end too high. */
   bottom: calc(100% - var(--horizon-line));
   left: 50%;
   width: min(64vw, 960px);
   transform: translateX(-50%);
-  /* Starts the first line well below the play button, which sits at 49vh. */
-  padding: calc(32vh + 140px) 0 4rem;
-  padding-top: calc(32dvh + 140px);
+  /* Starts the first line just above the year links, at 49vh. */
+  padding: calc(32vh + 140px - var(--head-shift)) 0 4rem;
+  padding-top: calc(32dvh + 140px - var(--head-shift));
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: none;
@@ -449,26 +450,43 @@ body.is-flat .backdrop {
   display: none;
 }
 
-/* The pictures keep the Figma arrangement (a block 558 × 863 px at 1440 wide),
-   scaled with the screen. */
-.gallery {
+/* Pictures placed freely, as arranged in Figma: the block spans the
+   scroll column and keeps the frame's proportions; each picture's place and
+   size are percentages of it, set on the picture (--x, --y, --w, --h). */
+.gallery-free {
   position: relative;
-  width: min(39vw, 100%);
-  aspect-ratio: 558 / 863;
-  margin: 5rem auto 0;
+  aspect-ratio: var(--ratio);
+  margin: var(--gap) 0 0;
 }
 
-.gallery img {
+.gallery-free img {
   position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: var(--h);
   display: block;
   object-fit: cover;
 }
 
-.gallery-6 { left: 0;      top: 0;      width: 56.09%; height: 20.39%; }
-.gallery-3 { left: 62.19%; top: 0;      width: 37.81%; height: 32.44%; }
-.gallery-2 { left: 0;      top: 27%;    width: 28.85%; height: 41.25%; }
-.gallery-5 { left: 33.15%; top: 35.23%; width: 66.85%; height: 32.44%; }
-.gallery-1 { left: 0;      top: 70.92%; width: 100%;   height: 29.08%; }
+/* The poster comes first, just under the play button, as wide as the
+   pictures. It links to the full-size file. */
+.poster {
+  display: block;
+  width: min(39vw, 100%);
+  margin: 0 auto 5rem;
+}
+
+.poster img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.poster:focus-visible {
+  outline: 1px solid var(--frog-green);
+  outline-offset: 4px;
+}
 
 .lineup {
   margin: 0;
@@ -499,14 +517,14 @@ body.is-flat .backdrop {
    with the line-up small enough to keep the T-shirt's lines. */
 @media (max-width: 760px) {
   .page-year .years > * {
-    top: 28vh;
+    top: calc(28vh + var(--head-shift));
   }
 
   /* The year links sit under the dates here, so the window starts just
      below them rather than at the "2026" heading. */
   .programme {
-    top: calc(28vh + 36px);
-    top: calc(28dvh + 36px);
+    top: calc(28vh + 36px + var(--head-shift));
+    top: calc(28dvh + 36px + var(--head-shift));
     left: 8px;
     right: 8px;
     width: auto;
@@ -525,19 +543,22 @@ body.is-flat .backdrop {
     white-space: pre;
   }
 
-  /* Phones: the pictures one above the other, full width, instead of the
-     Figma arrangement. */
-  .gallery {
-    width: 100%;
+  /* Phones: the Figma pictures one above the other, in their order there. */
+  .gallery-free {
     aspect-ratio: auto;
     margin-top: 3rem;
   }
 
-  .gallery img {
+  .gallery-free img {
     position: static;
     width: 100%;
     height: auto;
     margin: 0 0 16px;
+  }
+
+  .poster {
+    width: 100%;
+    margin-bottom: 3rem;
   }
 }
 
@@ -630,13 +651,15 @@ body.is-flat .backdrop {
 }
 
 /* Play button: centred, level with the year links. */
+/* One button for every page, in the top right corner, centred on the shared
+   top line with the home title and the corner title (--head-y). */
 .play {
-  position: absolute;
-  z-index: 2;   /* in front of the line-up window on 2026 */
-  top: 49vh;
-  left: 50%;
-  width: 44px;
-  height: 44px;
+  position: fixed;
+  z-index: 3;   /* in front of every page and the line-up window */
+  top: calc(var(--head-y) - 28px);
+  right: max(4vw, 16px, env(safe-area-inset-right));
+  width: 56px;
+  height: 56px;
   margin: 0;
   padding: 0;
   border: 0;
@@ -644,7 +667,6 @@ body.is-flat .backdrop {
   color: var(--frog-green);
   cursor: pointer;
   pointer-events: auto;
-  transform: translate(-50%, -30%);
   transition: color 200ms;
 }
 
@@ -656,32 +678,15 @@ body.is-flat .backdrop {
   filter: drop-shadow(0 0 10px rgba(214, 95, 106, 0.35));
 }
 
-/* In a corner (Info page): sits in the top bar, level with "Absalons Have". */
-.play.play-corner {
-  position: relative;
-  top: auto;
-  left: auto;
-  align-self: center;
-  flex: none;
-  width: 56px;
-  height: 56px;
-  transform: none;
-}
-
-.play.play-corner .play-logo {
-  width: 120px;
-  margin: -42px 0 0 -60px;
-}
-
 /* While playing, the triangle gives way to the logo, turning at a steady pace. */
 .play-logo {
   display: none;
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 96px;
+  width: 120px;
   height: auto;
-  margin: -34px 0 0 -48px;
+  margin: -42px 0 0 -60px;
   animation: play-spin 6s linear infinite;
 }
 
@@ -714,15 +719,8 @@ body.is-flat .backdrop {
   outline-offset: 4px;
 }
 
-/* Phones: the year links sit under the dates, so the play button goes between them. */
-@media (max-width: 760px) {
-  .page-year .play {
-    top: 28vh;
-  }
-}
-
-/* ---------- Lifting the heading (2026) ----------
-   The year, the dates and the play button scroll up with the line-up window
+/* ---------- Lifting the heading (2025, 2026) ----------
+   The year and the dates scroll up with the line-up window
    (main.js sets --lift to how far it has scrolled) and fade out on the way,
    before they reach "Absalons Have" at the top. */
 .page-lift .year-title {
@@ -730,17 +728,8 @@ body.is-flat .backdrop {
   opacity: calc(1 - var(--lift, 0) / 110);
 }
 
-.page-lift .play {
-  transform: translate(-50%, calc(-30% - var(--lift, 0) * 1px));
-  opacity: calc(1 - var(--lift, 0) / 300);
-}
-
 @media (max-width: 760px) {
   .page-lift .year-title {
     opacity: calc(1 - var(--lift, 0) / 60);
-  }
-
-  .page-lift .play {
-    opacity: calc(1 - var(--lift, 0) / 150);
   }
 }
