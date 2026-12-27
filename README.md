@@ -7,7 +7,7 @@ hops to another spot on the ground.
 The site is one page with several views, chosen by the address:
 
 - home (no `#`): the title, the menu and the year links.
-- `#2027` ("Next Edition"), `#2026` ("Last Year") and `#2025` (the first
+- `#2027` ("Next Edition"), `#2026` ("Previous Edition") and `#2025` (the first
   year, "Previous Edition" on the 2026 page) share the 3D scene with home. Changing between them slides the ground sideways and leaves the toad
   behind, then the toad hops in after you: from the left when you go forward
   in time, from the right when you go back. On a phone the screen is too

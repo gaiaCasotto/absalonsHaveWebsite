@@ -588,6 +588,27 @@ body.is-flat .backdrop {
   white-space: nowrap;
 }
 
+/* 2027: a note in the middle, level with the year links, where the line-up
+   will go. */
+.soon {
+  position: fixed;
+  top: 49vh;
+  left: 50%;
+  margin: 0;
+  transform: translateX(-50%);
+  font-size: clamp(1rem, 1.4vw, 1.25rem);
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--moon);
+}
+
+/* Phones: the year links sit under the dates, so the note goes under them. */
+@media (max-width: 760px) {
+  .soon {
+    top: calc(28vh + var(--head-shift) + 72px);
+  }
+}
+
 /* There is no year before 2026 or after 2027 yet. */
 .years [aria-disabled="true"] {
   color: var(--link-disabled);
