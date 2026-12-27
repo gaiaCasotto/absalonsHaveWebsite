@@ -95,11 +95,35 @@ const rim = new THREE.DirectionalLight(0xd65f6a, 0.35);
 rim.position.set(-2, 1.2, -12);
 scene.add(rim);
 
+// ---------- The plane (2025, 2026) ----------
+// On the year pages with pictures, the poster, the volunteers and the
+// pictures stand on an upright plane halfway back on the ground. While the
+// toad is nearer than that plane it is drawn a second time, without the
+// ground, on a see-through canvas in front of the pages, so it covers them;
+// further back, they cover it.
+const PLANE_DEPTH = THREE.MathUtils.lerp(NEAR_SPOT, FAR_SPOT, 0.5);
+const PLANE_PAGES = new Set(['2025', '2026']);
+const frontRenderer = new THREE.WebGLRenderer({ canvas: document.getElementById('scene-front'), antialias: true, alpha: true });
+frontRenderer.setPixelRatio(renderer.getPixelRatio());
+frontRenderer.outputColorSpace = renderer.outputColorSpace;
+frontRenderer.toneMapping = renderer.toneMapping;
+frontRenderer.toneMappingExposure = renderer.toneMappingExposure;
+frontRenderer.shadowMap.enabled = true;
+frontRenderer.shadowMap.type = renderer.shadowMap.type;
+let toadInFront = false;
+
+// Where the plane meets the ground on screen: the bottom of the pictures'
+// window (style.css, --plane-line). The camera never moves, so once is enough.
+camera.updateMatrixWorld();
+const planeFoot = new THREE.Vector3(0, 0, -PLANE_DEPTH).project(camera);
+document.documentElement.style.setProperty('--plane-line', `${((1 - planeFoot.y) / 2) * 100}%`);
+
 // ---------- Sizing ----------
 function resize() {
   const w = window.innerWidth;
   const h = window.innerHeight;
   renderer.setSize(w, h, false);
+  frontRenderer.setSize(w, h, false);
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
 }
@@ -292,8 +316,14 @@ function hitsToad(event) {
   return raycaster.intersectObjects(toadMeshes, false).length > 0;
 }
 
-canvas.addEventListener('pointerdown', event => {
-  if (pending === 0 && hitsToad(event)) enqueue(hop);
+// The toad can be tapped on the scene, and also through the pictures and
+// names while it stands in front of them, but not through a link or button.
+function canTapToad(event) {
+  return event.target === canvas || (toadInFront && !event.target.closest('a, button'));
+}
+
+document.addEventListener('pointerdown', event => {
+  if (pending === 0 && canTapToad(event) && hitsToad(event)) enqueue(hop);
 });
 
 // ---------- Pages ----------
@@ -532,8 +562,21 @@ window.addEventListener('hashchange', () => {
   openInfoSection();
 });
 openInfoSection();
-canvas.addEventListener('pointermove', event => {
-  if (event.pointerType === 'mouse') canvas.classList.toggle('is-over-toad', hitsToad(event));
+document.addEventListener('pointermove', event => {
+  if (event.pointerType === 'mouse') {
+    document.documentElement.classList.toggle('is-over-toad', canTapToad(event) && hitsToad(event));
+  }
 });
 
-renderer.setAnimationLoop(() => renderer.render(scene, camera));
+renderer.setAnimationLoop(() => {
+  renderer.render(scene, camera);
+  const inFront = Boolean(toad) && PLANE_PAGES.has(page) && -toad.position.z < PLANE_DEPTH;
+  if (inFront) {
+    ground.visible = false;
+    frontRenderer.render(scene, camera);
+    ground.visible = true;
+  } else if (toadInFront) {
+    frontRenderer.clear();
+  }
+  toadInFront = inFront;
+});

@@ -91,7 +91,19 @@ body::before {
   touch-action: none;
 }
 
-#scene.is-over-toad {
+/* The toad drawn again in front of the pages (main.js, "The plane"). */
+#scene-front {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+/* Over the toad, also where it stands in front of the pictures. */
+.is-over-toad,
+.is-over-toad * {
   cursor: pointer;
 }
 
@@ -419,16 +431,17 @@ body.is-flat .backdrop {
   color: var(--link);
 }
 
-/* Year line-up and pictures: a window between the year heading and the
-   horizon. They rise from behind the horizon as you scroll and fade out at
-   the top; the heading, the dates and the play button scroll up and fade
+/* Poster, volunteers and pictures: a window between the year heading and
+   the line where their plane meets the ground. They rise from the ground as
+   you scroll and fade out at the top; the heading, the dates and the play button scroll up and fade
    away first (see "Lifting the heading" below). */
 .programme {
   position: fixed;
   top: calc(17vh + var(--head-shift));   /* the height of the year heading */
-  /* The horizon, measured like the 3D scene: on phones vh counts the screen
-     as if the browser bars were hidden, so it would end too high. */
-  bottom: calc(100% - var(--horizon-line));
+  /* Where the plane the pictures stand on meets the ground (main.js sets
+     --plane-line), measured like the 3D scene: on phones vh counts the
+     screen as if the browser bars were hidden, so it would end too high. */
+  bottom: calc(100% - var(--plane-line, var(--horizon-line)));
   left: 50%;
   width: min(64vw, 960px);
   transform: translateX(-50%);
