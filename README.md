@@ -55,6 +55,9 @@ Wi-Fi, run `python3 serve.py 8000 0.0.0.0` and open
 - `robots.txt`, `sitemap.xml`: point search engines to the site. The
   festival's dates and ticket link for Google are also in the `<head>` of
   `index.html`; update them with each new edition.
+- `vendor/three/`: three.js 0.160.0 (MIT, see its `LICENSE`), the 3D
+  library for the toad scene. Kept in the site rather than loaded from
+  another server, so the site depends on nothing outside it.
 - `assets/toad.glb`: the Fowler's toad scan, reduced from 1.4 million to
   about 30,000 faces with a 2048 px texture (2.8 MB). The scanning plate
   under the toad was removed and the toad faces +Z.
