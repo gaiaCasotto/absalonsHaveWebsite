@@ -433,9 +433,9 @@ body.is-flat .backdrop {
   width: min(64vw, 960px);
   transform: translateX(-50%);
   /* The window starts level with the year heading, so the poster starts
-     4rem under the dates: the heading's size, plus the dates' size and
+     1.75rem under the dates: the heading's size, plus the dates' size and
      margin (1.9em), plus the gap. */
-  padding: calc(clamp(2.4rem, 4.4vw, 4rem) + 1.9 * clamp(1rem, 1.4vw, 1.25rem) + 4rem) 0 4rem;
+  padding: calc(clamp(2.4rem, 4.4vw, 4rem) + 1.9 * clamp(1rem, 1.4vw, 1.25rem) + 1.75rem) 0 4rem;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: none;
