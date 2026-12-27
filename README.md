@@ -31,8 +31,9 @@ The play button, in the top right corner of every page, turns into the
 spinning logo when clicked and back again. It plays the festival track,
 `assets/absalons-have.mp3`, over and over until it is pressed again, also
 while you move between pages. The track is only downloaded on the first
-press. (It is the 320 kbps file from `material/` re-encoded at 160 kbps,
-10.6 MB, to save bandwidth.)
+press. (It is `material/absalon hjemmeside med frø.mp3`, with the 5 s of
+silence at the end cut so the loop runs on, re-encoded from 320 to
+160 kbps, 9.9 MB, to save bandwidth.)
 
 ## Run it
 
