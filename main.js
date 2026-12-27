@@ -233,7 +233,8 @@ async function blink(target) {
 
 // Tapped: hop to another spot on this page.
 async function hop() {
-  hint.classList.add('is-hidden');
+  toadTapped = true;
+  showHint(page);
   const target = pickTarget(toad.position);
   if (reducedMotion.matches) return blink(target);
   await leap(target);
@@ -332,11 +333,17 @@ function openInfoSection() {
   setTimeout(() => section.scrollIntoView({ block: 'start', behavior: reducedMotion.matches ? 'auto' : 'smooth' }), 400);
 }
 
+// "Tap the toad" stays on every page with the toad until the first tap.
+let toadTapped = false;
+function showHint(id) {
+  hint.classList.toggle('is-hidden', toadTapped || FLAT.has(id));
+}
+
 let page = pageFromHash() ?? 'home';
 for (const [id, el] of Object.entries(pageEls)) el.hidden = id !== page;
 document.title = TITLES[page];
 document.body.classList.toggle('is-flat', FLAT.has(page));
-if (page !== 'home') hint.classList.add('is-hidden');
+showHint(page);
 
 // A spot near the front of the ground, at the left (-1) or right (+1) side.
 function landingSpot(side) {
@@ -452,7 +459,7 @@ async function changePage(from, to) {
   const viaFlat = FLAT.has(to) || FLAT.has(from);
   const dir = viaFlat ? 0 : Math.sign(ORDER[to] - ORDER[from]);
   document.title = TITLES[to];
-  hint.classList.add('is-hidden');
+  showHint(to);
   const column = pageEls[to].querySelector('.info-scroll, .story-scroll, .programme');
   if (column) column.scrollTop = 0;
   document.body.classList.toggle('is-flat', FLAT.has(to));
