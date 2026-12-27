@@ -25,6 +25,44 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="The green Absalons Have logo on a dark brown background">
   <meta name="twitter:card" content="summary_large_image">
+
+  <!-- For search engines: the festival as an event (name, dates, place,
+       tickets), so Google can show the dates in its results. Update the
+       dates and the ticket link with each new edition. The exact address
+       stays private, as on the Info page. -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "MusicEvent",
+      "name": "Absalons Have 2027",
+      "description": "Absalons Have, a music festival on Bornholm.",
+      "url": "https://absalonshave.com/",
+      "image": "https://absalonshave.com/assets/share-preview.jpg",
+      "startDate": "2027-07-08",
+      "endDate": "2027-07-11",
+      "eventStatus": "https://schema.org/EventScheduled",
+      "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+      "location": {
+        "@type": "Place",
+        "name": "Absalons Have",
+        "address": {
+          "@type": "PostalAddress",
+          "addressRegion": "Bornholm",
+          "addressCountry": "DK"
+        }
+      },
+      "organizer": {
+        "@type": "Organization",
+        "name": "Absalons Have",
+        "url": "https://absalonshave.com/"
+      },
+      "offers": {
+        "@type": "Offer",
+        "url": "https://www.tickettailor.com/events/absalonsljer/2592287",
+        "availability": "https://schema.org/InStock"
+      }
+    }
+  </script>
   <link rel="preload" href="fonts/BoecklinsUniverse.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/Inter-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
