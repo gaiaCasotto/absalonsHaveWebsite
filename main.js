@@ -310,14 +310,14 @@ function hitsToad(event) {
   return raycaster.intersectObjects(toadMeshes, false).length > 0;
 }
 
-// The toad can be tapped on the scene, through the pictures and names while
-// it stands in front of them, and through the gaps between them while it is
-// behind; never through a link or button.
+// The toad can be tapped on the scene and through the pictures (which take
+// no taps); through the names only while it stands in front of them; never
+// through a link or button.
 function canTapToad(event) {
   const target = event.target;
   if (target === canvas) return true;
   if (target.closest('a, button')) return false;
-  return toadInFront || !target.closest('img, p');
+  return toadInFront || !target.closest('p');
 }
 
 document.addEventListener('pointerdown', event => {

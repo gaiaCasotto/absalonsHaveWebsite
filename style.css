@@ -463,6 +463,14 @@ body.is-flat .backdrop {
   display: none;
 }
 
+/* The poster and the pictures are only to look at: taps and clicks go
+   through them, to the toad when it is behind, and scrolling still works. */
+.programme img {
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
 /* Pictures placed freely, as arranged in Figma: the block spans the
    scroll column and keeps the frame's proportions; each picture's place and
    size are percentages of it, set on the picture (--x, --y, --w, --h). */
@@ -483,7 +491,7 @@ body.is-flat .backdrop {
 }
 
 /* The poster comes first, just under the play button, as wide as the
-   pictures. It links to the full-size file. */
+   pictures. */
 .poster {
   display: block;
   width: min(39vw, 100%);
@@ -494,11 +502,6 @@ body.is-flat .backdrop {
   display: block;
   width: 100%;
   height: auto;
-}
-
-.poster:focus-visible {
-  outline: 1px solid var(--frog-green);
-  outline-offset: 4px;
 }
 
 /* The volunteers, under the poster, in a narrower column than it. */
